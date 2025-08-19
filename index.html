@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PWA Notification Test</title>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <h2>PWA Notification Test</h2>
+
+  <button id="enableBtn">Enable Notifications</button><br><br>
+  <input type="text" id="message" placeholder="Type a message...">
+  <button id="sendBtn">Send</button>
+
+  <script>
+    // Request permission
+    document.getElementById("enableBtn").addEventListener("click", async () => {
+      let permission = await Notification.requestPermission();
+      if (permission === "granted") {
+        alert("✅ Notifications enabled!");
+      } else {
+        alert("❌ Notifications blocked!");
+      }
+    });
+
+    // Send notification
+    document.getElementById("sendBtn").addEventListener("click", () => {
+      let msg = document.getElementById("message").value;
+      if (Notification.permission === "granted") {
+        navigator.serviceWorker.getRegistration().then(reg => {
+          reg.showNotification("📩 New Message", {
+            body: msg || "No message entered",
+            icon: "icon.png"
+          });
+        });
+      } else {
+        alert("⚠️ Please enable notifications first");
+      }
+    });
+
+    // Register service worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").then(() => {
+        console.log("Service Worker registered");
+      });
+    }
+  </script>
+
+</body></html>
